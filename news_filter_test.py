@@ -92,12 +92,13 @@ def report():
 
     q = pd.concat([f.quoted(om[om.series == "KXBTCD"], oc), f.quoted(nm[nm.series == "KXBTCD"], nc)])
     print("\nCheap or rich? BTC tails (the side priced under 20c), average price vs how often it paid")
-    q["tail"] = np.where(q.mid < 0.5, q.mid, 1 - q.mid)
+    q["longshot"] = np.where(q.mid < 0.5, q.mid, 1 - q.mid)
     q["paid"] = np.where(q.mid < 0.5, q.won_yes, 1 - q.won_yes)
     for name, g in (("news days", q[q.day.isin(NEWS)]), ("all other days", q[~q.day.isin(NEWS)])):
-        g = g[g.tail < 0.20]
-        print(f"  {name:16s} {len(g):5,d} tails priced {g.tail.mean() * 100:.1f}c, paid {g.paid.mean() * 100:.1f}% of the time")
-    move = pd.concat([f.btc_moves(f.ro(f.DB_PATH), sorted(set(btc(old).day))), f.btc_moves(f.ro(f.DB), sorted(set(btc(new).day)))])
+        g = g[g.longshot < 0.20]
+        print(f"  {name:16s} {len(g):5,d} tails priced {g.longshot.mean() * 100:.1f}c, paid {g.paid.mean() * 100:.1f}% of the time")
+    old_days = [d for d in sorted(set(btc(old).day)) if d <= "2026-10-12"]  # the old minute prices end on Oct 13
+    move = pd.concat([f.btc_moves(f.ro(f.DB_PATH), old_days), f.btc_moves(f.ro(f.DB), sorted(set(btc(new).day)))])
     size = move.move.abs()
     for name, days in (("Fed days", FED), ("CPI days", CPI)):
         print(f"  BTC's 11am-5pm move, {name}: median {size[size.index.isin(days)].median():.2f}%")
