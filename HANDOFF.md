@@ -23,12 +23,32 @@ its **Candidates** section (the one live lead).
 
 | When | What | How |
 |---|---|---|
-| 10:30-11:30am ET | Log today's #23 paper trades and settle earlier ones | double-click `7_paper_tails.bat` |
+| 11:00am ET, by itself | Log today's paper trades (#23 and #28's coins) and settle earlier ones | Windows scheduled task **Kalshi - Paper Tails** (first trades: Dec 25, 2026) |
+| 10:30-11:30am ET, if the task missed | The same, by hand | double-click `7_paper_tails.bat` (events already logged are skipped) |
+| Any time | See the paper record | `7_paper_tails.bat report`, or the end of `logs\paper_tails.log` |
 | Any time | See your account, trades, deposits | `5_my_trades.bat` (localhost only) |
 | Optional, leave running | Record live order books for the maker test (#13) | `3_start_recorder.bat`, then `4_morning_report.bat` the next day |
 
 The paper ledger is `%LOCALAPPDATA%\kalshi-btc15\paper\tails.csv`. It records the price and
 the size available at that price, so fills can be judged later.
+
+**The scheduled task** runs `paper_tails_task.bat` with no window. It only reads prices and
+writes the CSV; it can't place orders. The PC has to be on, awake and signed in at 11:00. If it
+wasn't, the task starts late, but the script only logs trades between 10:30 and 11:30, so that
+day is lost. Each run is appended to `%LOCALAPPDATA%\kalshi-btc15\logs\paper_tails.log` and ends
+with `exit code 0` if it worked; go by that line, because Task Scheduler always shows success.
+
+To remove the task, in PowerShell (`Disable-ScheduledTask` with the same name only pauses it):
+
+    Unregister-ScheduledTask -TaskName "Kalshi - Paper Tails" -Confirm:$false
+
+To create it again, in PowerShell from this folder (its path must not contain spaces):
+
+    $a = New-ScheduledTaskAction -Execute conhost.exe -Argument "--headless cmd.exe /c $PWD\paper_tails_task.bat" -WorkingDirectory $PWD
+    $t = New-ScheduledTaskTrigger -Daily -At 11:00
+    $t.StartBoundary = (Get-Date -Format yyyy-MM-dd) + 'T11:00:00'   # no UTC offset, or it moves to noon in summer
+    $s = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+    Register-ScheduledTask -TaskName "Kalshi - Paper Tails" -Action $a -Trigger $t -Settings $s
 
 **Go / stop rules for #23** (also in the log): stop if the paper average is below zero after
 ~300 trades. Go to small live size only if, after ~1,000 trades (2-3 months across five
