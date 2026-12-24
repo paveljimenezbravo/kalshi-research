@@ -63,8 +63,9 @@ Then two weeks of paper trading (logged before outcomes are known, settled after
 
 **Status (Dec 24): forward-tested, not confirmed.** The paper trading announced here for Oct 16
 never ran (it wasn't scheduled, and no ledger existed). #35 tested the frozen rule on the 69 days
-it missed: +1.26c [-1.63, +3.59], inconclusive. The paper log for BTC, ETH, SOL, XRP and DOGE
-(`paper_tails.py`) runs by itself at 11am ET from Dec 25, 2026. No real money.
+it missed: +1.26c [-1.63, +3.59], inconclusive. The daily paper log for BTC, ETH, SOL, XRP and
+DOGE (`paper_tails.py`) isn't running yet: its scheduled task is set up but switched off until
+Pavel approves it. No real money.
 
 **Rule.** At 11am ET, for today's 5pm "BTC above $X" event (KXBTCD), on strikes that are
 $500 multiples within 5% of BTC: buy NO on every strike whose YES is priced under 20c (pay
@@ -154,7 +155,8 @@ edge (#33). Realistic at a safe 20% stake: ~$45-120 a day if the edge is real.
 **Go / stop rules for paper and early live trading**
 - Needs ~1,000 trades for a real verdict (about 2-3 months across the five coins).
 - Stop if the average is below zero after 300 trades.
-- The count starts at zero on Dec 25, 2026; #35's trades are a separate test and aren't added in.
+- The count starts at zero with the first paper day; #35's trades are a separate test and aren't
+  added in.
 - Go to small live size only if, after ~1,000 trades, the average is above +0.5c with a 95%
   range above zero, and the fills recorded in the ledger had enough size at the logged price.
 - Live: quarter-Kelly sizing, a daily cap, and never more than the account can lose in one
@@ -207,8 +209,8 @@ Test: 2 weeks of paper trades logged at 11am ET from the live order book, settle
 
 The full, ranked list with context is in [`HANDOFF.md`](HANDOFF.md#open-leads-ranked).
 
-1. Let the daily paper log run (#23 with #28's coins, 11am ET, by itself); apply the go/stop rules
-   in Candidates.
+1. Start the daily paper log (#23 with #28's coins, 11am ET), by hand or by switching on its
+   scheduled task; apply the go/stop rules in Candidates.
 2. #23's old sample again with BTC strikes around the 11am price, the version `paper_tails.py`
    trades, with the Feb 5 crash in it.
 3. Can #23's big-move days be spotted at 11am? (An idea from #35's results: needs its own

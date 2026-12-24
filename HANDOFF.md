@@ -17,8 +17,9 @@ its **Candidates** section (the one live lead).
 - **Status: forward-tested, not confirmed.** The paper trading announced here for Oct 16 never
   ran: it wasn't scheduled, and no ledger existed. On the 69 days it missed (Oct 16-Dec 23), the
   frozen rule made **+1.26c per contract [-1.63, +3.59]** on 950 trades (#35). That is near the
-  backtest, but zero is still possible. BTC alone: +2.22c [-0.40, +4.38]. The paper log runs by
-  itself from Dec 25, 2026. No real money is in it.
+  backtest, but zero is still possible. BTC alone: +2.22c [-0.40, +4.38]. **The daily
+  paper log isn't running yet:** its scheduled task is set up but switched off until Pavel
+  approves it (see Daily routine). No real money is in it.
 - **What hurts it: big BTC moves between 11am and 5pm.** BTC moved 2%+ on 10 of those 69 days
   (5% of days in the backtest). Those days averaged -21.8c a trade and held 31 of the 39 losing
   trades; the other 59 averaged +4.35c. Three days lost 40-54% of the money staked, which is
@@ -35,8 +36,8 @@ its **Candidates** section (the one live lead).
 
 | When | What | How |
 |---|---|---|
-| 11:00am ET, by itself | Log today's paper trades (#23 and #28's coins) and settle earlier ones | Windows scheduled task **Kalshi - Paper Tails** (first run: Dec 25, 2026) |
-| 10:30-11:30am ET, if the task missed | The same, by hand | double-click `7_paper_tails.bat` (events already logged are skipped) |
+| 10:30-11:30am ET | Log today's paper trades (#23 and #28's coins) and settle earlier ones | double-click `7_paper_tails.bat` (events already logged are skipped) |
+| 11:00am ET, once it's switched on | The same, by itself | Windows scheduled task **Kalshi - Paper Tails** (set up Dec 24, 2026, **switched off**) |
 | Any time | See the paper record | `7_paper_tails.bat report`, or the end of `logs\paper_tails.log` |
 | Any time | See your account, trades, deposits | `5_my_trades.bat` (localhost only) |
 | Optional, leave running | Record live order books for the maker test (#13) | `3_start_recorder.bat`, then `4_morning_report.bat` the next day |
@@ -44,8 +45,12 @@ its **Candidates** section (the one live lead).
 The paper ledger is `%LOCALAPPDATA%\kalshi-btc15\paper\tails.csv`. It records the price and
 the size available at that price, so fills can be judged later.
 
-**The scheduled task** runs `paper_tails_task.bat` with no window. It only reads prices and
-writes the CSV; it can't place orders. The PC has to be on, awake and signed in at 11:00. If it
+**The scheduled task is switched off** until Pavel approves it. To switch it on, in PowerShell:
+
+    Enable-ScheduledTask -TaskName "Kalshi - Paper Tails"
+
+It runs `paper_tails_task.bat` with no window. It only reads prices and writes the CSV; it can't
+place orders. The PC has to be on, awake and signed in at 11:00. If it
 wasn't, the task starts late, but the script only logs trades between 10:30 and 11:30, so that
 day is lost. Each run is appended to `%LOCALAPPDATA%\kalshi-btc15\logs\paper_tails.log` and ends
 with `exit code 0` if it worked; go by that line, because Task Scheduler always shows success.
@@ -65,8 +70,8 @@ To create it again, in PowerShell from this folder (its path must not contain sp
 **Go / stop rules for #23** (also in the log): stop if the paper average is below zero after
 ~300 trades. Go to small live size only if, after ~1,000 trades (2-3 months across five
 coins), the average is above +0.5c with a 95% range above zero and the logged sizes were
-enough. The count starts at zero on Dec 25, 2026; at ~14 trades a day, 300 trades is about
-mid-January and 1,000 about early March, if the PC is on every day at 11. Live sizing: about
+enough. The count starts at zero with the first paper day; at ~14 trades a day, 300 trades take
+about three weeks and 1,000 about ten, if the PC is on every day at 11. Live sizing: about
 15-25% of the bankroll a day (quarter Kelly), with a daily cap, to be redone first because #35's
 bad days were bigger than it assumed. Practical capacity is about $10,000 staked a day on BTC.
 

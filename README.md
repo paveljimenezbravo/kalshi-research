@@ -23,8 +23,8 @@ selling the tails of the daily 5pm BTC market 6 hours before the close (#23,
 +2.48¢ per contract over 252 days; it replicates more weakly on ETH/SOL/XRP/DOGE, #28).
 A forward test on 69 days it had never seen (#35, Oct 16 to Dec 23, 2026) was
 inconclusive: +1.26¢ [−1.63, +3.59] across the five coins. No real money is in it.
-The paper trading first announced for October never ran; a daily paper log runs by
-itself from Dec 25, 2026. The full case (odds, sizing, liquidity, go/stop
+The paper trading first announced for October never ran; a daily paper log is set up
+but not switched on yet. The full case (odds, sizing, liquidity, go/stop
 rules) is in the log's [Candidates](RESEARCH_LOG.md#candidates) section.
 
 > Not financial advice. Not affiliated with or endorsed by Kalshi. The research
@@ -107,7 +107,7 @@ what it tests and what counts as a pass.
 | `alt_daily_test.py` | #23's rule on ETH/SOL/XRP/DOGE daily markets (#28) |
 | `forward_test.py` | #23 and #28, frozen, on 69 days they had never seen (#35) |
 | `news_filter_test.py` | Whether #23 should skip Fed and CPI days (#36: no) |
-| `paper_tails.py`, `7_paper_tails.bat`, `paper_tails_task.bat` | Paper trading for #23/#28: logs the rule's trades from the live book at ~11am ET, settles them after 5pm. A Windows scheduled task runs it daily (see `HANDOFF.md`) |
+| `paper_tails.py`, `7_paper_tails.bat`, `paper_tails_task.bat` | Paper trading for #23/#28: logs the rule's trades from the live book at ~11am ET, settles them after 5pm. A Windows scheduled task can run it daily (set up, switched off; see `HANDOFF.md`) |
 
 ## Your own trades
 
