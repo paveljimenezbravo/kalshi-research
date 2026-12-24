@@ -9,7 +9,7 @@ the daily BTC markets (against Deribit's options), daily-high weather brackets,
 AAA gas prices and a calibration atlas across Kalshi's categories: historical
 downloaders, backtests, a live order-book recorder and a set of edge tests.
 
-**Result so far: one candidate out of 28 ideas.** Every idea is logged in
+**Result so far: one unconfirmed candidate out of 36 ideas.** Every idea is logged in
 [`RESEARCH_LOG.md`](RESEARCH_LOG.md) before it's tested and judged against
 acceptance criteria written in advance (edge above +0.5¢ per contract after costs
 with a 95% range excluding zero, holding out of sample, surviving realistic
@@ -21,7 +21,10 @@ of every open Kalshi market found no riskless contradictions. The weather, daily
 BTC vs Deribit, gas-price, weather and category tests failed too. **One candidate:**
 selling the tails of the daily 5pm BTC market 6 hours before the close (#23,
 +2.48¢ per contract over 252 days; it replicates more weakly on ETH/SOL/XRP/DOGE, #28).
-It is in paper trading, not live; the full case (odds, sizing, liquidity, go/stop
+A forward test on 69 days it had never seen (#35, Oct 16 to Dec 23, 2026) was
+inconclusive: +1.26¢ [−1.63, +3.59] across the five coins. No real money is in it.
+The paper trading first announced for October never ran; a daily paper log runs by
+itself from Dec 25, 2026. The full case (odds, sizing, liquidity, go/stop
 rules) is in the log's [Candidates](RESEARCH_LOG.md#candidates) section.
 
 > Not financial advice. Not affiliated with or endorsed by Kalshi. The research
@@ -102,7 +105,9 @@ what it tests and what counts as a pass.
 | `calibration_atlas.py` | Favourite-longshot bias by Kalshi category (#25) |
 | `sports_longshots.py` | Clean re-test of cheap sports contracts with fresh minute quotes (#27) |
 | `alt_daily_test.py` | #23's rule on ETH/SOL/XRP/DOGE daily markets (#28) |
-| `paper_tails.py`, `7_paper_tails.bat` | Paper trading for #23/#28: logs the rule's trades from the live book at ~11am ET, settles them after 5pm |
+| `forward_test.py` | #23 and #28, frozen, on 69 days they had never seen (#35) |
+| `news_filter_test.py` | Whether #23 should skip Fed and CPI days (#36: no) |
+| `paper_tails.py`, `7_paper_tails.bat`, `paper_tails_task.bat` | Paper trading for #23/#28: logs the rule's trades from the live book at ~11am ET, settles them after 5pm. A Windows scheduled task runs it daily (see `HANDOFF.md`) |
 
 ## Your own trades
 

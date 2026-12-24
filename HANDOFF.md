@@ -1,29 +1,41 @@
 # Handoff: start here
 
-Where this project stands, how to run it, and how to build on it. Last updated Oct 16, 2026.
+Where this project stands, how to run it, and how to build on it. Last updated Dec 24, 2026.
 Read this first, then [`RESEARCH_LOG.md`](RESEARCH_LOG.md) (every idea tested, with results) and
 its **Candidates** section (the one live lead).
 
 ## Where things stand
 
-- **34 ideas tested** against Kalshi's real history, each written into the research log
-  *before* its test ran. Nearly all are dead.
+- **36 ideas and checks logged** against Kalshi's real history, each written into the research
+  log *before* its test ran. Nearly all are dead.
 - **One candidate, #23:** at 11am ET, sell the tails of Kalshi's daily 5pm "BTC above $X"
   market (buy NO on strikes whose YES is under 20c, YES on strikes over 80c), hold to
   settlement. Backtest: **+2.48c per contract** over 252 days (about +2.7% per dollar staked),
   both halves positive, audited (#34). It repeats more weakly on ETH/SOL/XRP/DOGE (#28). It is
   absent on stock indexes (#29), Kalshi's range brackets (#30) and Polymarket (#33), so it
   lives in Kalshi's own order flow.
-- **Status: paper trading** (started Oct 16). No real money is in it.
-- **Honest odds:** ~70% that a real edge exists right now; plan on live results around half
-  the backtest. It behaves like selling insurance: small wins, rare large losses. No crash day
-  happened in the sample.
+- **Status: forward-tested, not confirmed.** The paper trading announced here for Oct 16 never
+  ran: it wasn't scheduled, and no ledger existed. On the 69 days it missed (Oct 16-Dec 23), the
+  frozen rule made **+1.26c per contract [-1.63, +3.59]** on 950 trades (#35). That is near the
+  backtest, but zero is still possible. BTC alone: +2.22c [-0.40, +4.38]. The paper log runs by
+  itself from Dec 25, 2026. No real money is in it.
+- **What hurts it: big BTC moves between 11am and 5pm.** BTC moved 2%+ on 10 of those 69 days
+  (5% of days in the backtest). Those days averaged -21.8c a trade and held 31 of the 39 losing
+  trades; the other 59 averaged +4.35c. Three days lost 40-54% of the money staked, which is
+  worse than the sizing below assumes.
+- **The paper script isn't quite the backtest.** For BTC, the backtest picks strikes around the
+  price 20 hours before the close; `paper_tails.py` uses the live 11am price. It matters on crash
+  days: the backtest's version missed both crashes (Feb 5, -6.4%; Dec 4, -6.1%) by luck, and the
+  paper version lost on Dec 4. Over #35's window they made +2.22c and +2.05c on BTC.
+- **Honest odds:** still ~70% that a real edge exists (a judgment; #35 fits a real edge only about
+  1.5 times better than no edge, so it barely moves that). Plan on about half the backtest. It
+  behaves like selling insurance: small wins, rare large losses.
 
 ## Daily routine
 
 | When | What | How |
 |---|---|---|
-| 11:00am ET, by itself | Log today's paper trades (#23 and #28's coins) and settle earlier ones | Windows scheduled task **Kalshi - Paper Tails** (first trades: Dec 25, 2026) |
+| 11:00am ET, by itself | Log today's paper trades (#23 and #28's coins) and settle earlier ones | Windows scheduled task **Kalshi - Paper Tails** (first run: Dec 25, 2026) |
 | 10:30-11:30am ET, if the task missed | The same, by hand | double-click `7_paper_tails.bat` (events already logged are skipped) |
 | Any time | See the paper record | `7_paper_tails.bat report`, or the end of `logs\paper_tails.log` |
 | Any time | See your account, trades, deposits | `5_my_trades.bat` (localhost only) |
@@ -53,8 +65,10 @@ To create it again, in PowerShell from this folder (its path must not contain sp
 **Go / stop rules for #23** (also in the log): stop if the paper average is below zero after
 ~300 trades. Go to small live size only if, after ~1,000 trades (2-3 months across five
 coins), the average is above +0.5c with a 95% range above zero and the logged sizes were
-enough. Live sizing: about 15-25% of the bankroll a day (quarter Kelly), with a daily cap.
-Practical capacity is about $10,000 staked a day on BTC.
+enough. The count starts at zero on Dec 25, 2026; at ~14 trades a day, 300 trades is about
+mid-January and 1,000 about early March, if the PC is on every day at 11. Live sizing: about
+15-25% of the bankroll a day (quarter Kelly), with a daily cap, to be redone first because #35's
+bad days were bigger than it assumed. Practical capacity is about $10,000 staked a day on BTC.
 
 **Going live isn't built yet.** A live version of `paper_tails.py` would place
 immediate-or-cancel buys through the V2 order endpoint (see gotchas) with a size cap and a
@@ -70,10 +84,10 @@ it into something that was never tested.
 | BTC 15-minute research | `fetch_data.py` (`1_download_data.bat`), `backtest.py`, `fairvalue.py`, `app.py` (dashboard, `2_open_dashboard.bat`), `edge.py`, `flow.py`, `live_edge.py`, `makersim.py`, `oos_tests.py`, `morning_report.py`, `recorder.py` |
 | Indicators | `indicator_test.py` (#17), `indicator_combo.py` (#19), `coin_prices.py` + `trend_fade_test.py` (#20) |
 | Weather | `weather_fetch.py`, `weather_test.py` (#16), `weather_obs.py`, `weather_intraday.py` (#22) |
-| Daily BTC (the candidate) | `btc_daily_fetch.py`, `btc_daily_test.py` (#23, #24), `audit_23.py` (#34), `deribit_compare.py` (live vs Deribit) |
+| Daily BTC (the candidate) | `btc_daily_fetch.py`, `btc_daily_test.py` (#23, #24), `audit_23.py` (#34), `forward_test.py` (#35, also `check` and `power`), `news_filter_test.py` (#36), `deribit_compare.py` (live vs Deribit) |
 | Replications of #23 | `alt_daily_test.py` (#28 coins), `index_daily_test.py` (#29 stocks), `range_tails_test.py` (#30), `maxmin_test.py` (#31), `polymarket_tails_test.py` (#33) |
 | Other markets | `gas_test.py` (#26), `calibration_atlas.py` (#25), `sports_longshots.py` (#27), `arb_scan.py` (#21, live) |
-| Your account | `my_trades.py` (`5_my_trades.bat`), `autosell.py` (`6_autosell.bat`), `paper_tails.py` (`7_paper_tails.bat`) |
+| Your account | `my_trades.py` (`5_my_trades.bat`), `autosell.py` (`6_autosell.bat`), `paper_tails.py` (`7_paper_tails.bat`; the scheduled task runs `paper_tails_task.bat`) |
 
 Each script's docstring says exactly what it tests and what counts as a pass.
 
@@ -83,7 +97,7 @@ Everything bulky is under `%LOCALAPPDATA%\kalshi-btc15\`, outside OneDrive and o
 
 - `data\*.sqlite`: one database per study (`btc15`, `btc_daily`, `weather`, `alt_daily`,
   `index_daily`, `range_daily`, `polymarket`, `atlas`, `sports`, `gas`, `maxmin`,
-  `audit23`, and the per-coin 15-minute ones). All of them can be rebuilt by re-running the
+  `audit23`, `forward35`, and the per-coin 15-minute ones). All of them can be rebuilt by re-running the
   scripts, which skip what's already downloaded.
 - `live\`: the recorder's hourly files. `logs\`: script logs. `paper\`: the paper ledger.
 - `secrets\`: `key_id.txt` and `private_key.pem` for your Kalshi API key. **Never commit,
@@ -109,7 +123,7 @@ BTC ~15 min; each replication test 5-12 min.
    with a 95% range excluding zero, holding out of sample, at least 1,000 trades for
    results-at-settlement tests, surviving realistic execution, and a written bear case.
 4. Resample whole days or events for the ranges (markets on the same day move together).
-5. Count the tries. With ~35 ideas tested, also check a strict (99.8%) range.
+5. Count the tries. With 36 ideas logged, also check a strict (99.8%) range.
 6. Log the result either way, commit, and push. Dead ideas are as valuable as live ones.
 
 ## Already ruled out (don't repeat without a genuinely new angle)
@@ -125,19 +139,25 @@ BTC ~15 min; each replication test 5-12 min.
   **Polymarket** (#33), **hedging #23 with brackets** (#32), **Kalshi contradicting itself**
   (#21, every open market).
 - **Category longshots** (#25) and **sports longshots** (#27): artifacts of stale quotes.
+- **Skipping Fed and CPI days in #23** (#36): those days did slightly better, not worse.
 
 ## Open leads, ranked
 
-1. **Big-news-day filter for #23:** on Fed/CPI days, are BTC's tails cheap rather than rich?
-   If so, skipping those days would cut #23's crash risk. Uses data already downloaded.
-2. **Maker version of #23:** post resting orders instead of taking the price (saves ~1c spread
+1. **Backtest the version that's really running.** Re-run #23's old sample with BTC strikes around
+   the 11am price, as `paper_tails.py` picks them, with the Feb 5 crash in it. It's cheap (some
+   extra quote histories) and shows whether the strike choice flattered the +2.48c, and by how much.
+2. **Spot #23's bad days at 11am.** Can the 2%+ days be recognised in time, from how far BTC moved
+   in the last 24 hours, Deribit's implied volatility or how the tails are priced? Trading less on
+   them would help more than anything else. The idea came from #35's results, so it needs its own
+   pre-registration, a test on the old sample and confirmation on the paper log.
+3. **Maker version of #23:** post resting orders instead of taking the price (saves ~1c spread
    and the fee). Simulate a place in the queue with Kalshi's public trade history.
-3. **#13, maker test on the 15-minute markets:** needs about a day of recorder data.
-4. **Retail-heavy venues:** DraftKings Predictions, FanDuel Predicts, ForecastEx, Polymarket
+4. **#13, maker test on the 15-minute markets:** needs about a day of recorder data.
+5. **Retail-heavy venues:** DraftKings Predictions, FanDuel Predicts, ForecastEx, Polymarket
    US. Check what they list and whether the same event is priced differently than on Kalshi.
    No public price history, so this starts with manual price logging.
-5. **Long-dated crypto (yearly max/min) vs options-implied touch probabilities.**
-6. **Watch list:** the RSI+Bollinger fade (#20) was positive in 6 of 6 samples but needs ~10,000
+6. **Long-dated crypto (yearly max/min) vs options-implied touch probabilities.**
+7. **Watch list:** the RSI+Bollinger fade (#20) was positive in 6 of 6 samples but needs ~10,000
    trades to confirm. Round-number strikes within #23 are an untested hint.
 
 ## Kalshi API gotchas (learned the hard way)
@@ -163,6 +183,9 @@ BTC ~15 min; each replication test 5-12 min.
   hour. Position accountability: $25,000 per strike per member.
 - Two scripts writing one SQLite file need a connection timeout (`timeout=300`).
 - The public order book stores YES bids and NO bids; YES ask = 1 - best NO bid.
+- The archive has holes: BTC's Oct 28, 2026 5pm event has no quotes after the evening before.
+- A mid of exactly 20c can count as under 20c in floating point (5c/35c gives 0.19999...). It
+  changed one trade in #35; round to a tenth of a cent before comparing in new scripts.
 
 ## Publishing
 

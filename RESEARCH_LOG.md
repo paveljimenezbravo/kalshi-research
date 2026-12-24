@@ -61,8 +61,10 @@ Then two weeks of paper trading (logged before outcomes are known, settled after
 
 ### #23: sell the tails of the daily 5pm BTC market, 6 hours before the close
 
-**Status (Oct 15): paper trading from Oct 16**, logged daily at ~11am ET for BTC, ETH, SOL,
-XRP and DOGE (`paper_tails.py`, `7_paper_tails.bat`). No real money.
+**Status (Dec 24): forward-tested, not confirmed.** The paper trading announced here for Oct 16
+never ran (it wasn't scheduled, and no ledger existed). #35 tested the frozen rule on the 69 days
+it missed: +1.26c [-1.63, +3.59], inconclusive. The paper log for BTC, ETH, SOL, XRP and DOGE
+(`paper_tails.py`) runs by itself at 11am ET from Dec 25, 2026. No real money.
 
 **Rule.** At 11am ET, for today's 5pm "BTC above $X" event (KXBTCD), on strikes that are
 $500 multiples within 5% of BTC: buy NO on every strike whose YES is priced under 20c (pay
@@ -83,12 +85,20 @@ traders are active.
 - Replicates, weaker, on ETH/SOL/XRP/DOGE (#28: +1.12c [+0.02, +2.19], all four positive).
 - Audited (#34): independent code reproduces it exactly; random trades match fresh API data;
   minute-fresh quotes give +2.50c; +2.04c even on 1c-spread markets; not driven by a few days.
+- Forward test (#35), 69 unseen days: +1.26c [-1.63, +3.59] over the five coins, BTC alone
+  +2.22c [-0.40, +4.38]. Near the backtest, though not significant; an independent recompute agrees.
 
 **Evidence against**
 - 32 ideas have been tried, so a lucky winner is expected; the 2nd half alone touches zero
   at the strict level, and the 20 h version failed.
 - #28 only passed once DOGE was added (it was pre-registered, but the margin is thin).
-- The 252 days contain no crash day, which flatters the average (see sizing).
+- Big moves decide the result (#35): on the 10 of 69 days when BTC moved 2%+ between 11am and 5pm,
+  trades averaged -21.8c and gave back two thirds of what the other 59 days made.
+- (Corrected Dec 24; this used to say the 252 days had no crash day.) They had one: Feb 5, -6.4%
+  from 11am to 5pm. The rule missed it by luck: its strikes, set from the price 20 h before the
+  close, all sat above a price that had already dropped. On Dec 4 (-6.1%, in #35) it was lucky
+  again. `paper_tails.py` sets strikes at 11am and lost on Dec 4, so the backtest probably flatters
+  the version that would be traded; by how much is untested (see Next).
 - Not a general law: absent on stock indexes (#29) and on the range brackets of the same
   BTC event (#30, priced fairly). It is specific to the crypto "above $X" ladders.
 - No hedge inside Kalshi (#32), and Deribit is not open to US residents.
@@ -113,6 +123,8 @@ One-year simulation (365 days, backtest days resampled, a -90% day 1 in 250, 20%
 $5,000 daily cap), starting from $1,000: median $5,486 if the edge is as backtested, $2,076 at
 half the edge, $820 if there is no edge (loses money in 76% of runs). All-in every day: median
 $38,015 but a 48% chance of a 50%+ drawdown on the way.
+**Dec 24:** #35's bad days were worse than this assumed. Over the five coins, 3 of 69 days lost
+40-54% of the day's stake (1 of 306 in the old samples). Redo the sizing before any live step.
 
 **Liquidity.** On Oct 15, the tails of the next BTC event held ~$11,000 at the best prices
 (~$38,000 within 1c, but each cent costs ~40% of the edge). The strikes the rule trades turn
@@ -142,6 +154,7 @@ edge (#33). Realistic at a safe 20% stake: ~$45-120 a day if the edge is real.
 **Go / stop rules for paper and early live trading**
 - Needs ~1,000 trades for a real verdict (about 2-3 months across the five coins).
 - Stop if the average is below zero after 300 trades.
+- The count starts at zero on Dec 25, 2026; #35's trades are a separate test and aren't added in.
 - Go to small live size only if, after ~1,000 trades, the average is above +0.5c with a 95%
   range above zero, and the fills recorded in the ledger had enough size at the logged price.
 - Live: quarter-Kelly sizing, a daily cap, and never more than the account can lose in one
@@ -165,7 +178,8 @@ Test: Dec–Jun history, plus the queue-aware maker test (#13) restricted to the
 
 **#23, selling the tails of the daily BTC market 6 hours before the close (+2.48c):**
 1. It is selling insurance: about 98% of trades win a few cents and each loss costs ~95c. The 252
-   days had no crash. One 5% move inside 6 hours would hit every strike on that side at once, so
+   days had no crash (corrected Dec 24: they had one, on Feb 5, which the rule missed by luck; see
+   Candidates). One 5% move inside 6 hours would hit every strike on that side at once, so
    the backtest understates the worst day. Size it so a full one-sided loss on one day is survivable.
 2. A calm stretch of BTC can make tail-selling look good (the variance risk premium). It held in
    10 of 11 months and in both halves, but a high-volatility regime could shrink or reverse it.
@@ -189,13 +203,17 @@ Test: 2 weeks of paper trades logged at 11am ET from the live order book, settle
 | Kalshi's settlement index is a weighted median of several exchanges; we use 2–3 of them | Final-minute pricing depends on it | Open |
 | Execution facts (queue priority, resting orders before the open, real latency) can't be measured without an account | The maker edge depends on them | Open: needs paper trading on Kalshi's demo exchange |
 
-## Next (updated Oct 16)
+## Next (updated Dec 24)
 
 The full, ranked list with context is in [`HANDOFF.md`](HANDOFF.md#open-leads-ranked).
 
-1. Paper-trade #23 (with #28's coins) daily at ~11am ET; apply the go/stop rules in Candidates.
-2. Big-news-day filter for #23 (Fed/CPI days), using data already downloaded.
-3. Maker (resting-order) version of #23, simulated with Kalshi's public trade history.
-4. #13, the queue-aware maker test on the 15-minute markets, once the recorder has a day of data.
-5. Retail-heavy venues (DraftKings Predictions, FanDuel Predicts, ForecastEx, Polymarket US):
+1. Let the daily paper log run (#23 with #28's coins, 11am ET, by itself); apply the go/stop rules
+   in Candidates.
+2. #23's old sample again with BTC strikes around the 11am price, the version `paper_tails.py`
+   trades, with the Feb 5 crash in it.
+3. Can #23's big-move days be spotted at 11am? (An idea from #35's results: needs its own
+   pre-registration.)
+4. Maker (resting-order) version of #23, simulated with Kalshi's public trade history.
+5. #13, the queue-aware maker test on the 15-minute markets, once the recorder has a day of data.
+6. Retail-heavy venues (DraftKings Predictions, FanDuel Predicts, ForecastEx, Polymarket US):
    check listings and same-event price gaps, starting with manual price logging.
